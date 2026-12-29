@@ -2,6 +2,14 @@
 
 This project belongs to Mudrika and Shivendra. Read README.md and docs/ before changes.
 
+## Ownership and explanations
+
+- Mudrika (`mudrika20`) owns backend implementation; Shivendra (`shivendrarajsingh`) owns frontend implementation.
+- Explain every change in plain language so both contributors can learn while Codex writes code. Before edits, describe the intended change and its purpose. After edits, list affected files, explain what changed and why, and report validation and limitations.
+- For each added or modified code/configuration line, provide a line-by-line walkthrough with file and line references. Explain syntax, values, data flow, and security implications where relevant. Group repeated or mechanical lines only if each line's role remains clear. For prose changes, describe the content and purpose of each changed section.
+- Keep explanations in the conversation or learning documentation; do not fill production code with redundant comments. Never reveal secrets while explaining configuration.
+- Coordinate shared API contracts through a PR. Neither contributor's Codex should silently change the other component or shared interfaces.
+
 - Current stage: infrastructure and repository preparation. Do not implement functionality until requested.
 - Keep frontend work in frontend/ and API/worker work in backend/.
 - Agree on docs/API-CONTRACT.md before building endpoints or their clients.
