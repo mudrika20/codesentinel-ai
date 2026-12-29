@@ -10,7 +10,7 @@ Agree on this document before frontend/backend coding. Use `/api/v1` as the prop
 
 Proposed review states: pending, in_progress, completed, failed. Define pagination, identifiers, timestamps, error envelope, authorization and retry behavior together. Define the explicit approval/publication endpoint before enabling comment writes. OAuth, session, installation and webhook routes remain to be designed.
 
-This file describes intentions only. Do not assume endpoints or shared types exist.
+This remains a draft integration agreement. The local backend proposal described below implements a synthetic subset; do not assume real GitHub access, sessions or review processing exists.
 
 ## Examples for frontend and backend review
 
@@ -30,3 +30,13 @@ Treat IDs as opaque strings, timestamps as UTC ISO 8601, and cursors as opaque.
 - **Status and errors.** Confirm the state and severity vocabulary, failure details, results availability before completion, and how to distinguish an empty successful review from missing results. Proposed error example for an expired session: `{"error":{"code":"session_expired","message":"Sign in again."}}`. Agree on permission, stale-result and quota responses and retry timing.
 - **Polling.** Propose polling only while a review is pending or in progress, pausing in hidden tabs, backing off on failures and honoring server retry hints. Agree on interval and request limits.
 - **Approval and publication.** Agree on the route and idempotency mechanism. A proposed request body is `{"review_id":"review_demo","expected_head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","approved_finding_ids":["finding_demo"]}`. Confirm server-side authorization, rejection after a head change, and how the browser learns whether individual comments were published, already published or failed.
+
+## Phase 1 local backend proposal - awaiting Shivendra's review
+
+Mudrika authorized this local implementation on 2026-12-29. It does not constitute both contributors accepting the complete integration contract, and no PR should be raised without her approval.
+
+- `GET /api/v1/health` returns `{"status":"ok","mode":"development"}` by default, or mode `demo` when synthetic endpoints are enabled. This is process liveness only; no database/Redis readiness is implied.
+- With `CODESENTINEL_DEMO_ENABLED=true`, the three routes above use the example response shapes. Status uses `completed` rather than `in_progress` because the fixed results are immediately available. The review ID and commit SHA match across status/results. All values are synthetic and fixed.
+- Synthetic responses carry `X-CodeSentinel-Mode: demo` and `Cache-Control: no-store`. Unknown PR IDs return 404 with `{"detail":"Unknown demo pull request. Use pr_demo."}`. With demo disabled, these routes do not exist and return the framework's 404 response.
+- No pagination parameters, authentication, job submission or publication routes are implemented. `next_cursor` is always null in the one-item demo. The error envelope, additional severity values, exact health contract and real session behavior remain review items.
+- The default frontend origin is exactly `http://localhost:5173`. Only read methods are allowed through CORS; browser cookie credentials are not enabled. This is a local-development setting, not the future session policy.
