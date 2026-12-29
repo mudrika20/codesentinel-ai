@@ -24,3 +24,5 @@ AI-assisted, asynchronous reviews for GitHub pull requests. Built by Mudrika and
 There are no frontend/backend installation or start commands yet; each owner will scaffold their service and commit a dependency lockfile in their first PR. No cloud accounts, paid plans, or AI API keys are required for this preparation stage.
 
 See [architecture](docs/ARCHITECTURE.md), [zero-spend constraints](docs/FREE-TIER.md), and [GitHub setup](docs/GITHUB-SETUP.md).
+
+Follow the [five-phase development roadmap](docs/DEVELOPMENT-PHASES.md) for separate backend/frontend jobs and a cumulative localhost demo after each phase. All phases are planned; none is claimed complete.
