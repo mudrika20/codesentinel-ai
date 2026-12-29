@@ -11,7 +11,7 @@ Mudrika (`mudrika20`) owns the public repository https://github.com/mudrika20/co
 
 Each Codex session should read AGENTS.md and be given its assigned component and branch. Neither session should edit the other's branch or push directly to main.
 
-Both contributors should receive plain-language explanations before and after changes, including line-by-line code/configuration walkthroughs and validation results. See AGENTS.md. Shivendra can start with docs/SHIVENDRA-CODEX-PROMPT.md.
+Both contributors should receive plain-language explanations before and after changes, including line-by-line code/configuration walkthroughs and validation results. See AGENTS.md.
 
 Prefer one approval and required passing checks where repository plan capabilities permit. Branch protection, collaborators and GitHub App configuration must be verified remotely; local files do not enable these settings.
 

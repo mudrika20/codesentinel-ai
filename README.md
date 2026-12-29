@@ -15,7 +15,7 @@ AI-assisted, asynchronous reviews for GitHub pull requests. Built by Mudrika and
 
 ## Start here
 
-1. Read [collaboration](docs/COLLABORATION.md). Mudrika owns the backend; Shivendra owns the frontend. Shivendra can use [the Codex handoff prompt](docs/SHIVENDRA-CODEX-PROMPT.md).
+1. Read [collaboration](docs/COLLABORATION.md). Mudrika owns the backend; Shivendra owns the frontend.
 2. Install Git, a supported Node.js LTS, Python 3.13, and Docker Desktop (or a compatible Compose engine).
 3. Copy `.env.example` to `.env`. These defaults are for local development only.
 4. Run `docker compose config --quiet`, then `docker compose up -d`.
