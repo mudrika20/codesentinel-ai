@@ -1,6 +1,6 @@
 # Backend workspace
 
-Reserved for FastAPI and a Celery worker sharing one Python package. Ownership: to be chosen by Mudrika and Shivendra.
+Reserved for FastAPI and a Celery worker sharing one Python package. Owner: Mudrika (`mudrika20`).
 
 First implementation PR: choose dependency tooling, commit a lockfile, configure lint/tests, and agree on API schemas. Subsequent work covers migrations, OAuth sessions, GitHub App installation access, verified webhooks, persistent jobs, reviews and approved comment publication.
 
