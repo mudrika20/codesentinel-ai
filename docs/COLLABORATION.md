@@ -1,6 +1,6 @@
 # Two-person workflow
 
-Mudrika owns the GitHub repository. Shivendra contributes with repository write access. GitHub usernames and frontend/backend assignments are pending.
+Mudrika (`mudrika20`) will own the public repository `mudrika20/codesentinel-ai`. Shivendra (`shivendrarajsingh`) is the intended collaborator with write access; the invitation and acceptance must be verified remotely. Frontend/backend assignments are pending.
 
 1. Each person clones the same repository into their own environment.
 2. Choose one frontend owner and one backend owner; record assignments here.
