@@ -2,7 +2,7 @@
 
 AI-assisted, asynchronous reviews for GitHub pull requests. Built by Mudrika and Shivendra.
 
-**Status: Phase 1 backend foundation is implemented locally. Frontend integration and shared API review are pending; Phase 1 is not complete.**
+**Status: the Phase 1 backend and merged frontend run together locally, with browser connectivity verified. The UI still uses its own synthetic fixtures; backend data integration and shared API review remain pending.**
 
 ## Planned workspace
 
@@ -21,7 +21,7 @@ AI-assisted, asynchronous reviews for GitHub pull requests. Built by Mudrika and
 4. Run `docker compose config --quiet`, then `docker compose up -d`.
 5. Build functionality in separate branches after agreeing on [the API contract](docs/API-CONTRACT.md).
 
-For the runnable local backend, follow [backend setup](backend/README.md). It does not require Docker or cloud accounts. The Compose steps above prepare later infrastructure, not a Phase 1 prerequisite. Frontend setup remains Shivendra's responsibility. No paid services or AI API keys are required.
+For the runnable local backend, follow [backend setup](backend/README.md), and for the merged dashboard follow [frontend setup](frontend/README.md). Start both services to inspect the connected local preview. Docker and cloud accounts are not required; the Compose steps above prepare later infrastructure. No paid services or AI API keys are required.
 
 See [architecture](docs/ARCHITECTURE.md), [zero-spend constraints](docs/FREE-TIER.md), and [GitHub setup](docs/GITHUB-SETUP.md).
 
