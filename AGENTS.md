@@ -10,7 +10,7 @@ This project belongs to Mudrika and Shivendra. Read README.md and docs/ before c
 - Keep explanations in the conversation or learning documentation; do not fill production code with redundant comments. Never reveal secrets while explaining configuration.
 - Coordinate shared API contracts through a PR. Neither contributor's Codex should silently change the other component or shared interfaces.
 
-- Current stage: Phase 1 backend foundation is authorized locally. Frontend work and later-phase functionality require their own requested scope; do not mark the integrated phase complete before both components are verified.
+- Current stage: Phase 2 backend work is authorized locally. GitHub/PostgreSQL setup and real integration verification are pending. Frontend work and later-phase functionality require their own requested scope; do not mark a phase complete before both components are verified.
 - Keep frontend work in frontend/ and API/worker work in backend/.
 - Agree on docs/API-CONTRACT.md before building endpoints or their clients.
 - Keep secrets, tokens, App private keys, user code and database dumps out of Git and logs.

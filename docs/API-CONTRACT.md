@@ -40,3 +40,23 @@ Mudrika authorized this local implementation on 2026-12-29. It does not constitu
 - Synthetic responses carry `X-CodeSentinel-Mode: demo` and `Cache-Control: no-store`. Unknown PR IDs return 404 with `{"detail":"Unknown demo pull request. Use pr_demo."}`. With demo disabled, these routes do not exist and return the framework's 404 response.
 - No pagination parameters, authentication, job submission or publication routes are implemented. `next_cursor` is always null in the one-item demo. The error envelope, additional severity values, exact health contract and real session behavior remain review items.
 - The default frontend origin is exactly `http://localhost:5173`. Only read methods are allowed through CORS; browser cookie credentials are not enabled. This is a local-development setting, not the future session policy.
+
+## Phase 2 local proposal - approved for implementation by Mudrika, awaiting joint review
+
+Live mode and Phase 1 synthetic demo mode are mutually exclusive. Nothing below changes the existing demo JSON. Shivendra must review this proposal before frontend integration; no PR is authorized yet.
+
+| Route | Local proposal |
+| --- | --- |
+| `GET /api/v1/auth/github/login` | Redirect to GitHub App OAuth with state and PKCE; set short-lived HTTP-only flow-binding cookie |
+| `GET /api/v1/auth/github/callback` | Consume one-use state, exchange code on backend, rotate session, redirect to the fixed frontend origin |
+| `GET /api/v1/auth/session` | `{user:{id,github_id,login},expires_at,csrf_token}`; 401 without an unexpired session |
+| `POST /api/v1/auth/logout` | Require session, exact trusted Origin and X-CSRF-Token; revoke local session and return 204 |
+| `GET /api/v1/installations?cursor=...` | `{items:[{id,account_login}],next_cursor}`; only unsuspended installations of the configured App accessible to this user |
+| `GET /api/v1/repositories?installation_id=...&cursor=...` | Existing `{items:[{id,full_name}],next_cursor}` shape, now scoped to an authorized installation |
+| `GET /api/v1/repositories/{id}/pulls?cursor=...` | `{items:[{id,number,title,state,head_sha}],next_cursor}`; open PRs, most recently updated first |
+
+IDs are opaque local strings; GitHub IDs remain server-side except the user's non-secret profile ID. Page size is 30; cursors are opaque and resource-scoped, with a bounded page count. A user must discover an installation/repository before querying its local ID. Before reading PRs, the backend rechecks current GitHub membership on that repository's discovery page. If ordering changes, refresh the repository list; stale local records alone never authorize access.
+
+Live browser requests use credentials: include with an HTTP-only SameSite=Lax session cookie. Both localhost ports must use the same hostname. Secure cookies are used with HTTPS; HTTP cookies are loopback development only. Session GET returns a CSRF token; frontend logout sends it in X-CSRF-Token with a browser Origin header. The frontend never receives GitHub credentials. The App's user OAuth token grants only the intersection of user/App access; worker installation tokens come later.
+
+Domain errors use `{error:{code,message}}`. Authentication expiry is 401, access denial 403, invalid cursor/state 400, upstream failure 502, unavailable database 503, and GitHub rate limits 429 with a safe Retry-After hint. Framework input validation still uses 422/detail. Responses must not be cached. No token refresh is implemented: session lifetime is bounded by the access token and sign-in is repeated on expiry/revocation. GitHub App registration, PostgreSQL verification and real OAuth acceptance remain pending.

@@ -1,6 +1,8 @@
 # Backend workspace
 
-Owner: Mudrika (`mudrika20`). Phase 1 now contains a local FastAPI service with health and opt-in synthetic demo endpoints. Celery, database access, authentication, GitHub access and AI calls are not implemented yet.
+Owner: Mudrika (`mudrika20`). Phase 1 provides health and opt-in synthetic demo endpoints. Phase 2 adds database/migration, GitHub login/session and authorized browsing code locally. Real PostgreSQL/GitHub setup and acceptance remain pending; Celery and AI are not implemented.
+
+For Phase 2, follow [the setup guide](../docs/PHASE-2-SETUP.md), [delivery report](../docs/phase-reports/phase-2-backend.md) and [learning walkthrough](../docs/learning/PHASE-2-BACKEND.md). Demo and live modes cannot run together. Use `python -m codesentinel_api` for live mode: it disables access logs so OAuth callback query parameters are not logged.
 
 ## Install and start on Windows
 
