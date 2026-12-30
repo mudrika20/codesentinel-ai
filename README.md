@@ -26,3 +26,5 @@ For the runnable local backend, follow [backend setup](backend/README.md), and f
 See [architecture](docs/ARCHITECTURE.md), [zero-spend constraints](docs/FREE-TIER.md), and [GitHub setup](docs/GITHUB-SETUP.md).
 
 Follow the [five-phase development roadmap](docs/DEVELOPMENT-PHASES.md) for separate backend/frontend jobs and a cumulative localhost demo after each phase. See the [Phase 1 backend report](docs/phase-reports/phase-1-backend.md) for this local increment and pending integration work.
+
+Phase 2 backend work is now available locally: see [setup](docs/PHASE-2-SETUP.md) and [delivery status](docs/phase-reports/phase-2-backend.md). Live sign-in requires a configured PostgreSQL database and GitHub App; neither has been configured or verified yet. The existing Phase 1 demo remains available.

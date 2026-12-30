@@ -1,5 +1,7 @@
 # Phase 1 backend: learning walkthrough
 
+Historical Phase 1 walkthrough: line numbers below describe the original Phase 1 delivery. Phase 2 extends config.py, main.py, dependency configuration and setup documentation; use [the Phase 2 walkthrough](PHASE-2-BACKEND.md) for those current changes.
+
 This increment is Mudrika's backend foundation. It runs locally, returns typed synthetic data when explicitly enabled, and has tests. It does not sign anyone in, read GitHub, connect to PostgreSQL/Redis, process jobs or call AI. Shivendra's frontend files were not changed.
 
 ## First, understand the request flow
