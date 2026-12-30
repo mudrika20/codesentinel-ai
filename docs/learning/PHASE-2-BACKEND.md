@@ -1,6 +1,6 @@
 # Phase 2 backend walkthrough
 
-This is backend code and local test evidence, not a completed live integration. PostgreSQL and the GitHub App remain unconfigured. Shivendra's frontend has not been changed and still renders Phase 1 fixtures. No PR or push is authorized by this work request.
+This is backend code and local test evidence, not a completed live integration. PostgreSQL and the GitHub App remain unconfigured. Shivendra's frontend has not been changed and still renders Phase 1 fixtures. Mudrika separately authorized publishing the implementation PR after reviewing the local delivery.
 
 ## Read the implementation in this order
 

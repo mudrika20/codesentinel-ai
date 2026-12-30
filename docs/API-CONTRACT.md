@@ -43,7 +43,7 @@ Mudrika authorized this local implementation on 2026-12-29. It does not constitu
 
 ## Phase 2 local proposal - approved for implementation by Mudrika, awaiting joint review
 
-Live mode and Phase 1 synthetic demo mode are mutually exclusive. Nothing below changes the existing demo JSON. Shivendra must review this proposal before frontend integration; no PR is authorized yet.
+Live mode and Phase 1 synthetic demo mode are mutually exclusive. Nothing below changes the existing demo JSON. Mudrika has authorized the implementation PR; Shivendra must review this proposal before frontend integration.
 
 | Route | Local proposal |
 | --- | --- |

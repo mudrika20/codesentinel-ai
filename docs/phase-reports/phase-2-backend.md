@@ -1,6 +1,6 @@
-# Phase 2 backend increment - partial, local only
+# Phase 2 backend increment - live integration pending
 
-**Status:** implementation and offline tests are ready for local review. Real PostgreSQL, a registered GitHub App, live OAuth/installation access and frontend acceptance are not configured/verified. Phase 2 is not complete. Mudrika approved local implementation of the route proposal but explicitly did not approve a PR. No PR or push has been performed for this branch.
+**Status:** implementation and offline tests are ready for code review. Real PostgreSQL, a registered GitHub App, live OAuth/installation access and frontend acceptance are not configured/verified. Phase 2 is not complete. Mudrika initially approved local implementation and has now explicitly authorized publishing a PR for Shivendra's review.
 
 Branch: backend/phase-2-github-access, based on merged Phase 1 main d04c487. The backend code preserves off-by-default live mode and independent Phase 1 demo mode. No frontend implementation files were modified.
 
@@ -46,4 +46,4 @@ The current frontend still uses independent Phase 1 fixtures and a docs reachabi
 - Production abuse limits, distributed session/key rotation, webhook revocation notifications and operational cleanup policies need later hardening before public exposure.
 - Workers, Redis use, AI review and comment publication remain later phases.
 
-The learning walkthrough and source map explain the implementation. Review the local changes before authorizing publication; no PR is opened automatically.
+The learning walkthrough and source map explain the implementation. The PR is published only under Mudrika's explicit approval; future PRs still require separate authorization. Code review does not replace the pending live integration checks.
