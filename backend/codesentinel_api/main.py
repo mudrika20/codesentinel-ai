@@ -4,6 +4,8 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
+from redis import Redis
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from codesentinel_api.auth import router as auth_router
@@ -13,28 +15,46 @@ from codesentinel_api.database import Database
 from codesentinel_api.demo import router as demo_router
 from codesentinel_api.errors import ApiError, api_error_handler
 from codesentinel_api.github import GitHubClient
+from codesentinel_api.installation_api import InstallationAPI
+from codesentinel_api.review_routes import router as review_router
 from codesentinel_api.schemas import HealthResponse
 from codesentinel_api.security import OAUTH_COOKIE, SESSION_COOKIE
+from codesentinel_api.webhooks import router as webhook_router
 
 
-def create_app(settings: Settings | None = None, *, database=None, github=None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    database=None,
+    github=None,
+    installation_api=None,
+    broker_check=None,
+) -> FastAPI:
     config = settings if settings is not None else Settings()
 
     @asynccontextmanager
     async def lifespan(application):
-        if config.live_enabled:
-            application.state.database = database or Database(
-                config.database_url.get_secret_value()
-            )
-            application.state.github = github or GitHubClient(config)
         try:
+            if config.live_enabled:
+                application.state.database = database or Database(
+                    config.database_url.get_secret_value()
+                )
+                application.state.github = github or GitHubClient(config)
+            if config.pipeline_enabled:
+                application.state.installation_api = installation_api or InstallationAPI(config)
             yield
         finally:
             if config.live_enabled:
-                if database is None:
+                if database is None and hasattr(application.state, "database"):
                     application.state.database.engine.dispose()
-                if github is None:
+                if github is None and hasattr(application.state, "github"):
                     application.state.github.close()
+                if (
+                    config.pipeline_enabled
+                    and installation_api is None
+                    and hasattr(application.state, "installation_api")
+                ):
+                    application.state.installation_api.close()
 
     application = FastAPI(
         title="CodeSentinel AI - Local Backend",
@@ -47,7 +67,10 @@ def create_app(settings: Settings | None = None, *, database=None, github=None) 
     @application.exception_handler(ApiError)
     def handle_api_error(request: Request, error: ApiError):
         response = api_error_handler(request, error)
-        if error.status == 401:
+        if error.status == 401 and error.code in {
+            "session_expired",
+            "github_authorization_expired",
+        }:
             response.delete_cookie(SESSION_COOKIE, path="/")
         if error.code.startswith("oauth_") or error.code == "invalid_oauth_state":
             response.delete_cookie(OAUTH_COOKIE, path="/")
@@ -92,7 +115,7 @@ def create_app(settings: Settings | None = None, *, database=None, github=None) 
         allow_origins=[config.frontend_origin],
         allow_credentials=config.live_enabled,
         allow_methods=["GET", "POST"] if config.live_enabled else ["GET"],
-        allow_headers=["Accept", "X-CSRF-Token"],
+        allow_headers=["Accept", "X-CSRF-Token", "Idempotency-Key", "Content-Type"],
         expose_headers=["X-CodeSentinel-Mode", "Retry-After"],
     )
 
@@ -105,6 +128,36 @@ def create_app(settings: Settings | None = None, *, database=None, github=None) 
     if config.live_enabled:
         application.include_router(auth_router)
         application.include_router(browsing_router)
+    if config.pipeline_enabled:
+        application.include_router(review_router)
+        application.include_router(webhook_router)
+
+        @application.get("/api/v1/ready", tags=["Health"])
+        def ready():
+            try:
+                with application.state.database.sessions() as db:
+                    db.execute(text("SELECT 1"))
+                    if db.scalar(text("SELECT version_num FROM alembic_version")) != "0002":
+                        raise RuntimeError
+                if broker_check is not None:
+                    connected = broker_check()
+                else:
+                    with Redis.from_url(
+                        config.broker_url.get_secret_value(),
+                        socket_connect_timeout=1,
+                        socket_timeout=1,
+                    ) as redis:
+                        connected = redis.ping()
+                if not connected:
+                    raise RuntimeError
+            except Exception:
+                return JSONResponse({"status": "unavailable"}, status_code=503)
+            return {
+                "status": "ok",
+                "database": "ready",
+                "queue": "ready",
+                "provider": config.review_provider,
+            }
 
     return application
 

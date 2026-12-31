@@ -1,0 +1,29 @@
+x-backend: &backend
+  build: ./backend
+  env_file: ./backend/.env
+  environment:
+    CODESENTINEL_CONTAINER_MODE: 'true'
+    CODESENTINEL_BROKER_URL: redis://redis:6379/0
+    CODESENTINEL_GITHUB_PRIVATE_KEY_FILE: /run/secrets/github_app_key
+  secrets: [github_app_key]
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  init: true
+
+services:
+  api:
+    <<: *backend
+    ports: ['127.0.0.1:8000:8000']
+  worker:
+    <<: *backend
+    command: ['celery', '-A', 'codesentinel_api.tasks:celery_app', 'worker', '--concurrency=1', '--loglevel=WARNING', '--without-gossip', '--without-mingle']
+  dispatcher:
+    <<: *backend
+    command: ['python', '-m', 'codesentinel_api.dispatcher']
+
+secrets:
+  github_app_key:
+    file: ${CODESENTINEL_APP_KEY_FILE:?Set the local App key path before enabling application containers}

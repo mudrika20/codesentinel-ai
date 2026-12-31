@@ -1,7 +1,7 @@
 import time
 from uuid import uuid4
 
-from sqlalchemy import BigInteger, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import BigInteger, Boolean, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -47,6 +47,7 @@ class Installation(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     github_id: Mapped[int] = mapped_column(BigInteger, unique=True)
     account_login: Mapped[str] = mapped_column(String(100))
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
 
 
 class InstallationAccess(Base):
@@ -87,3 +88,71 @@ class PullRequestRecord(Base):
     title: Mapped[str] = mapped_column(Text)
     state: Mapped[str] = mapped_column(String(20))
     head_sha: Mapped[str] = mapped_column(String(64))
+
+
+class ReviewRecord(Base):
+    __tablename__ = "reviews"
+    __table_args__ = (UniqueConstraint("pr_id", "reviewed_sha"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    pr_id: Mapped[str] = mapped_column(ForeignKey("pull_requests.id"), index=True)
+    reviewed_sha: Mapped[str] = mapped_column(String(40))
+    state: Mapped[str] = mapped_column(String(20), default="pending")
+    provider_mode: Mapped[str] = mapped_column(String(10), default="mock")
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now, index=True)
+    updated_at: Mapped[int] = mapped_column(BigInteger, default=now)
+    summary: Mapped[str] = mapped_column(Text, default="")
+    failure: Mapped[str | None] = mapped_column(Text)
+    findings_json: Mapped[str] = mapped_column(Text, default="[]")
+    worker_attempts: Mapped[int] = mapped_column(default=0)
+    lease_token: Mapped[str | None] = mapped_column(String(36))
+    lease_until: Mapped[int] = mapped_column(BigInteger, default=0)
+    publication_token: Mapped[str | None] = mapped_column(String(36))
+    publication_until: Mapped[int] = mapped_column(BigInteger, default=0)
+    purged_at: Mapped[int | None] = mapped_column(BigInteger)
+
+
+class ReviewDispatch(Base):
+    __tablename__ = "review_dispatch"
+    review_id: Mapped[str] = mapped_column(
+        ForeignKey("reviews.id", ondelete="CASCADE"), primary_key=True
+    )
+    available_at: Mapped[int] = mapped_column(BigInteger, default=now, index=True)
+    attempts: Mapped[int] = mapped_column(default=0)
+
+
+class WebhookDelivery(Base):
+    __tablename__ = "webhook_deliveries"
+    id: Mapped[str] = mapped_column(String(100), primary_key=True)
+    event: Mapped[str] = mapped_column(String(50))
+    payload_hash: Mapped[str] = mapped_column(String(64))
+    review_id: Mapped[str | None] = mapped_column(ForeignKey("reviews.id", ondelete="SET NULL"))
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now, index=True)
+
+
+class UsageBudget(Base):
+    __tablename__ = "usage_budgets"
+    scope: Mapped[str] = mapped_column(String(100), primary_key=True)
+    period: Mapped[str] = mapped_column(String(13), primary_key=True)
+    count: Mapped[int] = mapped_column(default=0)
+
+
+class PublicationRequest(Base):
+    __tablename__ = "publication_requests"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    key_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    review_id: Mapped[str] = mapped_column(ForeignKey("reviews.id", ondelete="CASCADE"))
+    fingerprint: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now)
+
+
+class PublicationReceipt(Base):
+    __tablename__ = "publication_receipts"
+    review_id: Mapped[str] = mapped_column(
+        ForeignKey("reviews.id", ondelete="CASCADE"), primary_key=True
+    )
+    finding_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    approved_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    state: Mapped[str] = mapped_column(String(20))
+    external_id: Mapped[int | None] = mapped_column(BigInteger)
+    message: Mapped[str] = mapped_column(Text, default="")
+    updated_at: Mapped[int] = mapped_column(BigInteger, default=now)

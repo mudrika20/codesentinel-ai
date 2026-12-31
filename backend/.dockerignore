@@ -1,0 +1,16 @@
+*
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!codesentinel_api/
+!codesentinel_api/**
+!migrations/
+!migrations/**
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.dump
+**/*.sqlite*

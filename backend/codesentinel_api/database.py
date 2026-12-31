@@ -11,6 +11,11 @@ class Database:
         options = {"pool_pre_ping": True, "hide_parameters": True}
         if url.startswith("sqlite"):
             options.update(connect_args={"check_same_thread": False}, poolclass=StaticPool)
+        else:
+            options["connect_args"] = {
+                "connect_timeout": 5,
+                "options": "-c statement_timeout=5000 -c lock_timeout=5000",
+            }
         self.engine = create_engine(url, **options)
         if url.startswith("sqlite"):
 

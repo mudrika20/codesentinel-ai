@@ -2,7 +2,7 @@
 
 AI-assisted, asynchronous reviews for GitHub pull requests. Built by Mudrika and Shivendra.
 
-**Status: Phase 2 backend/account browsing code is merged. Frontend review/progress/publication demos and release checks for Phases 3–5 are implemented; backend review/publication services and real GitHub/PostgreSQL acceptance remain pending. No public deployment is claimed.**
+**Status: Phase 2 and the frontend Phases 3-5 offline workspace are merged. Remaining backend review/approval/reliability code is implemented locally with automated tests. Real GitHub/PostgreSQL/Redis acceptance and the live frontend review adapter remain pending. No complete integrated release or public deployment is claimed.**
 
 ## Planned workspace
 
@@ -30,3 +30,5 @@ Follow the [five-phase development roadmap](docs/DEVELOPMENT-PHASES.md) for sepa
 Phase 2 backend work is now available locally: see [setup](docs/PHASE-2-SETUP.md) and [delivery status](docs/phase-reports/phase-2-backend.md). Live sign-in requires a configured PostgreSQL database and GitHub App; neither has been configured or verified yet. The existing Phase 1 demo remains available.
 
 For the new frontend preview, run the commands in [frontend/README.md](frontend/README.md) and open http://localhost:5173/#review-demo. Read the [combined frontend report](docs/phase-reports/frontend-phases-3-4-5.md), [review contract proposal](docs/FRONTEND-REVIEW-CONTRACT.md), and [release runbook](docs/FRONTEND-RELEASE.md). The offline build is explicitly synthetic and makes no backend or GitHub requests.
+
+For Mudrika's remaining backend increment, start with the [plain-language explanation](docs/learning/BACKEND-PHASES-3-4-5.md), [local setup/runbook](docs/BACKEND-REVIEW-SETUP.md) and [combined delivery report](docs/phase-reports/backend-phases-3-4-5.md). Pipeline processing and GitHub comment publication require separate explicit configuration and are disabled by default. Backend changes are local; no backend PR has been opened for this milestone.

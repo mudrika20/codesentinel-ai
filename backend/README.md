@@ -1,6 +1,8 @@
 # Backend workspace
 
-Owner: Mudrika (`mudrika20`). Phase 1 provides health and opt-in synthetic demo endpoints. Phase 2 adds database/migration, GitHub login/session and authorized browsing code locally. Real PostgreSQL/GitHub setup and acceptance remain pending; Celery and AI are not implemented.
+Owner: Mudrika (`mudrika20`). Phase 1 provides health and opt-in synthetic demo endpoints. Phase 2 adds database/migration, GitHub login/session and authorized browsing. Local Phases 3-5 add signed webhooks, durable review jobs, a Redis/Celery worker, mock/optional local model adapters, authorized history/results, explicit publication, quotas, readiness and retention. Real PostgreSQL/Redis/GitHub acceptance remains pending.
+
+For the new increment, read [the simple walkthrough](../docs/learning/BACKEND-PHASES-3-4-5.md), [setup and recovery](../docs/BACKEND-REVIEW-SETUP.md) and [delivery report](../docs/phase-reports/backend-phases-3-4-5.md). New features are off by default. Celery needs Linux/WSL2 or the optional Linux containers. The live frontend review adapter is still pending; the existing browser review demo stays synthetic.
 
 For Phase 2, follow [the setup guide](../docs/PHASE-2-SETUP.md), [delivery report](../docs/phase-reports/phase-2-backend.md) and [learning walkthrough](../docs/learning/PHASE-2-BACKEND.md). Demo and live modes cannot run together. Use `python -m codesentinel_api` for live mode: it disables access logs so OAuth callback query parameters are not logged.
 
@@ -70,6 +72,6 @@ From backend/:
 
 See [the learning walkthrough](../docs/learning/PHASE-1-BACKEND.md) and [backend delivery report](../docs/phase-reports/phase-1-backend.md) for explanations and actual verification results. This backend delivery alone does not complete the integrated Phase 1 milestone.
 
-## Infrastructure for later phases
+## Infrastructure and readiness
 
-Phase 1 runs without Docker, PostgreSQL or Redis. The root Compose file prepares those services for later database/worker milestones. No readiness endpoint is provided until the service actually depends on those systems. No GitHub credentials, AI keys or paid services are needed for this milestone.
+Phase 1 runs without Docker, PostgreSQL or Redis. The default root Compose file supplies PostgreSQL/Redis only; the optional compose.app.yaml adds Linux application processes. With a configured pipeline, /api/v1/ready checks the migration revision, database and Redis. It does not verify GitHub, a running worker or a model. See the new setup guide before enabling it; no service or deployment has been provisioned by this local change.
