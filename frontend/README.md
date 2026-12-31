@@ -1,4 +1,26 @@
-﻿# Phase 1 frontend
+# CodeSentinel frontend
+
+Owner: Shivendra (`shivendrarajsingh`). The combined Phases 3–5 frontend preview adds review progress/history, finding selection and explicit simulated publication. It does not implement backend workers, live AI or GitHub comment writes.
+
+## Current review preview
+
+From frontend/, run `npm ci` and `npm run dev -- --host localhost`, then open http://localhost:5173/#review-demo. On Windows PowerShell, use npm.cmd/npx.cmd if .ps1 shims are blocked; changing system execution policy is unnecessary. Stop with Ctrl+C.
+
+Choose Review scenario to inspect completed/queued/running/failed reviews, no findings, stale commits, partial publication, quotas, permissions, expired sessions, outages and safely rendered untrusted text. Reset this demo restarts that scenario. Synthetic history/publication receipts survive refresh in sessionStorage. No credentials or backend services are needed for this demo.
+
+The existing #workspace route still uses Phase 2 live account/repository APIs. A selected real PR now explains that live review/publication is unavailable, with an explicit link to a separate synthetic demo. Real API errors never silently substitute sample findings.
+
+## Current checks and release preparation
+
+Run `npm run verify`, then install Chromium (`npx playwright install chromium`) and run `npx playwright test`. On this Windows machine, PLAYWRIGHT_CHANNEL=msedge uses installed Edge. `npm run test:e2e` also builds first. Tests run against a production preview at localhost:4173 using synthetic state/controlled HTTP responses, not real GitHub credentials.
+
+Use `npm run build:offline`, `npm run check:bundle` and `npm run preview` for an explicit static demo: it opens the review workspace, hides live account navigation and makes no API calls. No hosting/deployment is performed.
+
+Read the [release runbook](../docs/FRONTEND-RELEASE.md), [combined report](../docs/phase-reports/frontend-phases-3-4-5.md), [contract proposal](../docs/FRONTEND-REVIEW-CONTRACT.md), and [learning walkthrough](../docs/learning/FRONTEND-PHASES-3-4-5.md) for explanations, evidence and pending backend integration.
+
+## Original Phase 1/2 setup reference
+
+The code walkthrough line numbers in the original sections below describe those original deliveries; use the current learning walkthrough for the new/modified modules.
 
 Shivendra owns this React and TypeScript workspace. Use Node 22.20 and npm. From frontend/ run:
 

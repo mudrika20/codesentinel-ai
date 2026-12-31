@@ -1,11 +1,15 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { probeBackend, type Connection } from './connection';
 import { pulls, repositories, type ReviewState } from './fixtures';
 import './styles.css';
 import { Workspace } from './Workspace';
+import { RecoverableView } from './RecoverableView';
+
+const ReviewStudio = lazy(() => import('./reviews/ReviewStudio').then(module => ({ default: module.ReviewStudio })));
 
 const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+const offlineOnly = import.meta.env.VITE_OFFLINE_ONLY === 'true';
 const labels: Record<ReviewState, string> = {
   pending: 'Pending', in_progress: 'In progress', completed: 'Completed', failed: 'Failed',
 };
@@ -45,7 +49,8 @@ function App() {
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
-  const live = !page || ['repositories','workspace'].includes(page);
+  const live = !offlineOnly && (!page || ['repositories','workspace'].includes(page));
+  const reviews = page === 'review-demo' || (offlineOnly && (!page || ['repositories', 'workspace'].includes(page)));
   const showPulls = page === 'pulls' || page.startsWith('pulls/');
   const selected = repositories.find(repo => page === 'pulls/' + repo.id);
   const visible = selected ? pulls.filter(pr => pr.repository === selected.id) : pulls;
@@ -53,15 +58,18 @@ function App() {
     <a className="skip" href="#content" onClick={event => {
       event.preventDefault(); document.getElementById('content')?.focus();
     }}>Skip to content</a>
-    <header><strong>CodeSentinel AI</strong><span>Local workspace</span></header>
+    <header><strong>CodeSentinel AI</strong><span>Local workspace · frontend preview</span></header>
     <div className="layout">
       <div className="rail"><nav aria-label="Workspace">
-        <a href="#workspace" aria-current={live ? 'page' : undefined}>GitHub workspace</a>
-        <a href="#offline-repositories" aria-current={!showPulls && !live ? 'page' : undefined}>Offline repositories</a>
+        {!offlineOnly && <a href="#workspace" aria-current={live ? 'page' : undefined}>GitHub workspace</a>}
+        <a href="#review-demo" aria-current={reviews ? 'page' : undefined}>Review demo</a>
+        <a href="#offline-repositories" aria-current={!showPulls && !live && !reviews ? 'page' : undefined}>Offline repositories</a>
         <a href="#pulls" aria-current={showPulls ? 'page' : undefined}>Offline pull requests</a>
-      </nav><BackendConnection /></div>
+      </nav>{offlineOnly ? <aside aria-label="Offline mode"><strong>Offline demo</strong>
+        <p>Synthetic data stays in this browser. GitHub access and publication are disabled.</p></aside> : <BackendConnection />}</div>
       <main id="content" tabIndex={-1}>
-        {live ? <Workspace /> : <><p className="label">Synthetic demo data</p>
+        <RecoverableView key={page}><Suspense fallback={<p role="status">Loading workspace…</p>}>
+        {reviews ? <ReviewStudio /> : live ? <Workspace /> : <><p className="label">Synthetic demo data</p>
         <h1>{showPulls ? 'Pull requests' : 'Repositories'}</h1>
         {showPulls ? <>
           <p>{selected?.name ?? 'All demo repositories'}</p>
@@ -74,6 +82,7 @@ function App() {
           <a href={'#pulls/' + repo.id}>{repo.name}</a>
           <span>{pulls.filter(pr => pr.repository === repo.id).length} pull requests</span>
         </li>)}</ul>}</>}
+        </Suspense></RecoverableView>
       </main>
     </div>
   </>;

@@ -1,7 +1,20 @@
 import { LiveWorkspace } from './LiveWorkspace';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { AccessError, offlineAccess, type Scenario, type WorkspaceAccess } from './access';
 import type { DemoPullRequest, DemoRepository } from './fixtures';
+import { demoReviews } from './reviews/demo';
+
+const ReviewPanel = lazy(() => import('./reviews/ReviewPanel').then(module => ({ default: module.ReviewPanel })));
+
+function DemoPullReview({ pull, repository }: { pull: DemoPullRequest; repository: DemoRepository }) {
+  const context = useMemo(() => ({ id: `${repository.id}-pr-${pull.number}`, repository: repository.name,
+    number: pull.number, title: pull.title, head_sha: 'a'.repeat(40) }), [pull, repository]);
+  const source = useMemo(() => demoReviews(context, 'normal', { storage: {
+    getItem: key => sessionStorage.getItem(key), setItem: (key, value) => sessionStorage.setItem(key, value),
+    removeItem: key => sessionStorage.removeItem(key),
+  } }), [context]);
+  return <Suspense fallback={<p role="status">Loading review…</p>}><ReviewPanel pull={context} source={source} /></Suspense>;
+}
 
 type View =
   | { kind: 'loading' | 'signed-out' | 'expired' | 'denied' | 'limited' | 'error' }
@@ -50,7 +63,8 @@ function Browser({ access }: { access: WorkspaceAccess }) {
       <button onClick={() => { setSelected(null); setView({kind:'loading'}); setRepository(null); }}>Back to repositories</button>
       {selected ? <article><h3>#{selected.number} · {selected.title}</h3>
         <p>Demo review status: {selected.state.replace('_', ' ')}</p>
-        <button onClick={() => setSelected(null)}>Back to pull requests</button></article>
+        <button onClick={() => setSelected(null)}>Back to pull requests</button>
+        {repository && <DemoPullReview key={`${repository.id}-${selected.number}`} pull={selected} repository={repository} />}</article>
         : view.items.length ? <ul>{view.items.map(pr => <li key={pr.number}>
           <button onClick={() => setSelected(pr)}>#{pr.number} · {pr.title}</button>
         </li>)}</ul> : <p>No pull requests in this repository.</p>}</>}
