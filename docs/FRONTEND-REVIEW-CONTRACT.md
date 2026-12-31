@@ -1,8 +1,8 @@
-# Frontend review contract proposal - not implemented by the backend
+# Review contract - frontend proposal with local backend implementation
 
-This document makes the Phase 3/4 frontend assumptions reviewable. The current backend has no live review-history/snapshot/publication routes. The frontend's new review workspace works through a typed ReviewSource and a clearly labelled offline implementation. Live GitHub PR views continue to display their real metadata and explain that reviews are unavailable; they never substitute demo findings for a real PR.
+This document records the Phase 3/4 shapes included in merged frontend PR #9. Mudrika subsequently authorized implementing these routes on the local backend branch. That implementation and its operational limits await the final backend PR/joint integration review. The frontend's review workspace still uses its clearly labelled offline ReviewSource. Live GitHub PR views continue to explain that reviews are unavailable; backend code does not silently enable a browser adapter.
 
-Mudrika's authorization for the proposed HTTP adapter is pending. No new live HTTP adapter is implemented while that approval is pending. Joint contract review and the corresponding backend implementation remain prerequisites for integration. The final combined frontend PR includes this proposal for review, not an implicit backend change.
+The live HTTP adapter is not implemented in this backend milestone. Follow [API-CONTRACT.md](API-CONTRACT.md) and [the backend runbook](BACKEND-REVIEW-SETUP.md) for exact local routes, limits and remaining acceptance checks. Neither offline demonstrations nor simulated backend tests satisfy real integrated acceptance.
 
 ## Proposed reads
 
@@ -32,7 +32,7 @@ Backend responsibilities: authorize current user/installation/repository; verify
 - 401 clears the account and private review state; 403 denies access; 404 reports unavailable review; 409 blocks stale results; 429 stops polling and disables retries for the advertised delay; 5xx/network errors use bounded exponential backoff for reads. No error falls back to mock data.
 - Retry hints should use Retry-After and reviewed next_poll_ms. Polling is serialized, pauses in hidden tabs, stops on terminal states, and cancels on navigation/unmount. Cancellation does not imply a server-side write was reversed.
 - After an uncertain publication outcome, refresh authoritative receipts before retrying. Reuse the key for the same payload while the view exists. The backend must still deduplicate by finding/commit after a page reload or a different key.
-- The UI rechecks the review before confirmation submission, but the backend must atomically check authorization/head identity at publication time. A browser preflight cannot eliminate races.
+- The backend rechecks current authorization/head identity and binds the reviewed commit immediately before publication. GitHub and the database cannot share an atomic transaction; a head/permission change during the external request remains possible. A browser preflight cannot eliminate that race.
 - Size limits, history page size, permission vocabulary, provider identifiers and server publication/job retry policy remain joint review items. Provider labels must reflect the actual service; a mock reviewer must never be labelled real AI analysis.
 
 ## Integration handoff

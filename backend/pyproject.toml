@@ -12,6 +12,8 @@ dependencies = [
   "psycopg[binary]>=3.2,<4",
   "cryptography>=44,<50",
   "httpx2>=2.18,<3",
+  "celery[redis]>=5.7,<6",
+  "pyjwt[crypto]>=2.10,<3",
 ]
 
 [dependency-groups]

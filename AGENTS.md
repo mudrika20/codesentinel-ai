@@ -10,7 +10,7 @@ This project belongs to Mudrika and Shivendra. Read README.md and docs/ before c
 - Keep explanations in the conversation or learning documentation; do not fill production code with redundant comments. Never reveal secrets while explaining configuration.
 - Coordinate shared API contracts through a PR. Neither contributor's Codex should silently change the other component or shared interfaces.
 
-- Current stage: combined frontend work for Phases 3, 4 and 5 is authorized in one branch and one final PR. Backend review/publication APIs and real GitHub/PostgreSQL verification remain pending; do not mark the full project phases complete from frontend demos alone.
+- Current stage: frontend Phases 3-5 were merged in PR #9. Mudrika authorized the remaining backend Phases 3-5 locally on backend/phases-3-4-5. Keep this backend milestone local until she explicitly requests its PR. Real GitHub/PostgreSQL/Redis acceptance and the live frontend review adapter remain pending; do not mark full phases complete from component tests or offline demos alone.
 - Use English for all explanations, documentation and updates.
 - Keep frontend work in frontend/ and API/worker work in backend/.
 - Agree on docs/API-CONTRACT.md before building endpoints or their clients.
