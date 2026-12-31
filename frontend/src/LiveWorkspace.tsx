@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import { HttpError, liveClient, type Pull, type Session } from './live';
+import { LiveReviews } from './reviews/LiveReviews';
 
 const api = liveClient(import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000');
 type Context = { id: string; name: string };
@@ -104,6 +105,8 @@ export function LiveWorkspace() {
     {!notice && !page && <p role="status">{loggingOut ? 'Signing out…' : 'Loading live workspace…'}</p>}
     {page && <><h2>{location.repository?.name ?? location.installation?.name ?? 'GitHub App installations'}</h2>
       {selection ? <article><h3>#{selection.number} · {selection.title}</h3><p>{selection.state} · Commit <code>{selection.head_sha}</code></p>
+        <LiveReviews key={selection.id} pull={{ id: selection.id, repository: location.repository?.name ?? 'Selected repository',
+          number: selection.number, title: selection.title, head_sha: selection.head_sha }} />
         <button onClick={() => select(null)}>Back to pull requests</button></article> : <>
         {page.rows.length ? <ul>{page.rows.map(row => <li key={row.id}><button onClick={() => {
           if (row.pull) select(row.pull);

@@ -60,3 +60,7 @@ IDs are opaque local strings; GitHub IDs remain server-side except the user's no
 Live browser requests use credentials: include with an HTTP-only SameSite=Lax session cookie. Both localhost ports must use the same hostname. Secure cookies are used with HTTPS; HTTP cookies are loopback development only. Session GET returns a CSRF token; frontend logout sends it in X-CSRF-Token with a browser Origin header. The frontend never receives GitHub credentials. The App's user OAuth token grants only the intersection of user/App access; worker installation tokens come later.
 
 Domain errors use `{error:{code,message}}`. Authentication expiry is 401, access denial 403, invalid cursor/state 400, upstream failure 502, unavailable database 503, and GitHub rate limits 429 with a safe Retry-After hint. Framework input validation still uses 422/detail. Responses must not be cached. No token refresh is implemented: session lifetime is bounded by the access token and sign-in is repeated on expiry/revocation. GitHub App registration, PostgreSQL verification and real OAuth acceptance remain pending.
+
+## Phases 3/4 frontend review proposal - backend not implemented
+
+See [FRONTEND-REVIEW-CONTRACT.md](FRONTEND-REVIEW-CONTRACT.md) for proposed review-history, immutable review-snapshot and explicit publication semantics. These are draft integration requirements, not existing backend routes. The new frontend currently runs a separate offline source and shows an honest unavailable state for real PR reviews. No backend interfaces have been silently changed.

@@ -2,7 +2,7 @@
 
 AI-assisted, asynchronous reviews for GitHub pull requests. Built by Mudrika and Shivendra.
 
-**Status: the Phase 1 backend and merged frontend run together locally, with browser connectivity verified. The UI still uses its own synthetic fixtures; backend data integration and shared API review remain pending.**
+**Status: Phase 2 backend/account browsing code is merged. Frontend review/progress/publication demos and release checks for Phases 3–5 are implemented; backend review/publication services and real GitHub/PostgreSQL acceptance remain pending. No public deployment is claimed.**
 
 ## Planned workspace
 
@@ -28,3 +28,5 @@ See [architecture](docs/ARCHITECTURE.md), [zero-spend constraints](docs/FREE-TIE
 Follow the [five-phase development roadmap](docs/DEVELOPMENT-PHASES.md) for separate backend/frontend jobs and a cumulative localhost demo after each phase. See the [Phase 1 backend report](docs/phase-reports/phase-1-backend.md) for this local increment and pending integration work.
 
 Phase 2 backend work is now available locally: see [setup](docs/PHASE-2-SETUP.md) and [delivery status](docs/phase-reports/phase-2-backend.md). Live sign-in requires a configured PostgreSQL database and GitHub App; neither has been configured or verified yet. The existing Phase 1 demo remains available.
+
+For the new frontend preview, run the commands in [frontend/README.md](frontend/README.md) and open http://localhost:5173/#review-demo. Read the [combined frontend report](docs/phase-reports/frontend-phases-3-4-5.md), [review contract proposal](docs/FRONTEND-REVIEW-CONTRACT.md), and [release runbook](docs/FRONTEND-RELEASE.md). The offline build is explicitly synthetic and makes no backend or GitHub requests.
